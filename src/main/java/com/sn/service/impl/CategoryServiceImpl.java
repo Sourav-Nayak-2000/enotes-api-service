@@ -3,10 +3,13 @@ package com.sn.service.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.util.ObjectUtils;
 
+import com.sn.dto.CategoryDto;
+import com.sn.dto.CategoryResponse;
 import com.sn.entity.Category;
 import com.sn.repository.CategoryRepository;
 import com.sn.service.CategoryService;
@@ -15,13 +18,24 @@ import com.sn.service.CategoryService;
 public class CategoryServiceImpl implements CategoryService {
 	@Autowired
 	private CategoryRepository categoryRepo;
+	
+	@Autowired
+	private ModelMapper modelMapper;
 
 	@Override
-	public Boolean saveCategory(Category category) {
+	public Boolean saveCategory(CategoryDto categoryDto) {
+	/*
+		Category category = new Category();
+		category.setName(categoryDto.getName());
+		category.setDescription(categoryDto.getDescription());
+		category.setIsActive(categoryDto.getIsActive());
+	*/
+		
+		Category category = modelMapper.map(categoryDto, Category.class);
 		category.setIsDeleted(false);
 		category.setCreatedBy(1);
 		category.setCreatedOn(new Date());
-		Category saveCategory = categoryRepo.save(category);
+		Category saveCategory = categoryRepo.save(category);	
 		
 		// checking saveCategory is not null
 		if (ObjectUtils.isEmpty(saveCategory)) {
@@ -31,9 +45,21 @@ public class CategoryServiceImpl implements CategoryService {
 	}
 
 	@Override
-	public List<Category> getAllCategory() {
-		List<Category> allCategories = categoryRepo.findAll();
-		return allCategories;
+	public List<CategoryDto> getAllCategory() {
+		List<Category> categories = categoryRepo.findAll();
+		// converting Category to CategoryDto
+		List<CategoryDto> categoryDtoList = categories.stream()
+																					   .map(cat -> modelMapper.map(cat, CategoryDto.class))
+																					   .toList();
+		return categoryDtoList;
 	}
 
+	@Override
+	public List<CategoryResponse> getActiveCategory() {
+		List<Category> categories = categoryRepo.findByIsActiveTrue();
+		List<CategoryResponse> categoryResponseList = categories.stream().map(cat -> modelMapper.map(cat, CategoryResponse.class)).toList();
+		return categoryResponseList;
+	}
+
+	
 }

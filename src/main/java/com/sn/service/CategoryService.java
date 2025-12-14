@@ -1,10 +1,12 @@
 package com.sn.service;
 
-import java.util.List;
+import java.util.List; 
 
-import com.sn.entity.Category;
+import com.sn.dto.CategoryDto;
+import com.sn.dto.CategoryResponse;
 
 public interface CategoryService {
-	public Boolean saveCategory(Category category);
-	public List<Category> getAllCategory();
+	public Boolean saveCategory(CategoryDto categoryDto);
+	public List<CategoryDto> getAllCategory();
+	public List<CategoryResponse> getActiveCategory();
 }
